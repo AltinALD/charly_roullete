@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Charly's Autosalon — Drehen &amp; Gewinnen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #4db8e8;
+      --red: #e62e2d;
+      --navy: #061428;
+      --safe: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+      min-height: 100dvh;
+      font-family: "Montserrat", system-ui, sans-serif;
+      color: #fff;
+      background: var(--navy);
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(77, 184, 232, 0.22), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 70%, rgba(230, 46, 45, 0.1), transparent 50%),
+        linear-gradient(180deg, #0a1e3c 0%, #061428 55%, #02060e 100%);
+    }
+
+    .page {
+      width: min(980px, 100%);
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px calc(32px + var(--safe));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo {
+      width: min(240px, 70vw);
+      height: auto;
+      border-radius: 18px;
+      filter: drop-shadow(0 10px 22px rgba(77, 184, 232, 0.22));
+    }
+
+    .kicker {
+      margin-top: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    h1 {
+      margin-top: 6px;
+      font-size: clamp(30px, 8.5vw, 46px);
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    h1 span { color: var(--red); }
+
+    .sub {
+      margin-top: 10px;
+      max-width: 420px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .stage {
+      position: relative;
+      margin-top: 28px;
+      width: min(400px, 88vw);
+      aspect-ratio: 1;
+    }
+
+    .lights {
+      position: absolute;
+      inset: -8px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .light {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      margin: -5px;
+      border-radius: 50%;
+      background: #c8f0ff;
+      box-shadow: 0 0 10px var(--blue);
+      animation: blink 1.15s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      z-index: 6;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 32px solid var(--red);
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    .pointer::after {
+      content: "";
+      position: absolute;
+      top: -38px;
+      left: -7px;
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      border: 3px solid #111;
+      border-radius: 50%;
+    }
+
+    canvas#wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #111;
+      box-shadow:
+        0 0 0 8px #0a1628,
+        0 0 0 13px var(--blue),
+        0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .hub {
+      position: absolute;
+      inset: 36%;
+      z-index: 4;
+      border-radius: 50%;
+      background: #061428;
+      border: 4px solid var(--blue);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      pointer-events: none;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.65), 0 0 18px rgba(77, 184, 232, 0.25);
+    }
+
+    .hub img { width: 108%; height: 108%; object-fit: cover; }
+
+    .spin-btn {
+      margin-top: 28px;
+      width: min(320px, 100%);
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #062033;
+      background: linear-gradient(180deg, #8ad8f5, var(--blue) 50%, #2e8fbc);
+      padding: 16px 24px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(77, 184, 232, 0.32);
+    }
+
+    .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .spin-btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .grid {
+      width: 100%;
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(77, 184, 232, 0.18);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .card b {
+      display: block;
+      color: var(--blue);
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .card span {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.62);
+      font-weight: 600;
+    }
+
+    .fine {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.38);
+      line-height: 1.5;
+      max-width: 460px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.74);
+      display: none;
+      place-items: center;
+      z-index: 20;
+      padding: 16px;
+    }
+
+    .overlay.show { display: grid; }
+
+    .modal {
+      width: min(420px, 100%);
+      background: linear-gradient(180deg, #0e2a4a, #061428);
+      border: 1px solid rgba(77, 184, 232, 0.4);
+      border-radius: 20px;
+      padding: 28px 20px 20px;
+      text-align: center;
+    }
+
+    .modal h2 { font-size: 24px; font-weight: 900; }
+    .prize-name {
+      margin: 12px 0 8px;
+      color: var(--blue);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .modal p { color: rgba(255, 255, 255, 0.72); font-size: 14px; line-height: 1.5; }
+    .modal button {
+      margin-top: 18px;
+      width: 100%;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      padding: 14px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 16px;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(5, 1fr); }
+      .stage { width: min(440px, 90vw); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <canvas id="confetti"></canvas>
+
+  <div class="page">
+    <img class="logo" src="logo.png" alt="Charly's Autosalon Hand Wash" />
+    <p class="kicker">Kampagne 2026 · Hand Wash Only</p>
+    <h1>DREHEN &amp; <span>GEWINNEN</span></h1>
+    <p class="sub">Dreh am Glücksrad und gewinne Gutscheine, Rabatt oder eine kostenlose Außenwäsche.</p>
+
+    <div class="stage">
+      <div class="lights" id="lights"></div>
+      <div class="pointer" aria-hidden="true"></div>
+      <canvas id="wheel" width="840" height="840"></canvas>
+      <div class="hub"><img src="logo.png" alt="" /></div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn" type="button">Drehen</button>
+
+    <div class="grid">
+      <div class="card"><b>20 €</b><span>Gutschein</span></div>
+      <div class="card"><b>10 €</b><span>Gutschein</span></div>
+      <div class="card"><b>Kostenlos</b><span>Außenwäsche</span></div>
+      <div class="card"><b>10%</b><span>Rabatt</span></div>
+      <div class="card"><b>Nächstes Mal</b><span>Viel Glück</span></div>
+    </div>
+    <p class="fine">Demo-Kampagne. Zeige diesen Bildschirm bei Charly's Autosalon, um deinen Gewinn einzulösen.</p>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="modalTitle">Ergebnis</h2>
+      <p class="prize-name" id="modalPrize"></p>
+      <p id="modalText"></p>
+      <button type="button" id="closeModal">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const prizes = [
+      { label: "20 €\nGutschein", short: "20 € Gutschein", type: "win", color: "#e62e2d", text: "#fff", weight: 10 },
+      { label: "Viel Glück\nnächstes Mal", short: "Viel Glück beim nächsten Mal", type: "lose", color: "#0a1e3c", text: "#fff", weight: 22 },
+      { label: "10 €\nGutschein", short: "10 € Gutschein", type: "win", color: "#4db8e8", text: "#062033", weight: 16 },
+      { label: "10%\nRabatt", short: "10% Rabatt", type: "win", color: "#e62e2d", text: "#fff", weight: 16 },
+      { label: "Kostenlose\nAußenwäsche", short: "Kostenlose Außenwäsche", type: "win", color: "#4db8e8", text: "#062033", weight: 14 },
+      { label: "Viel Glück\nnächstes Mal", short: "Viel Glück beim nächsten Mal", type: "lose", color: "#0a1e3c", text: "#fff", weight: 22 }
+    ];
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const spinBtn = document.getElementById("spinBtn");
+    const overlay = document.getElementById("overlay");
+    const lights = document.getElementById("lights");
+    const TAU = Math.PI * 2;
+    const slice = TAU / prizes.length;
+    let rotation = -Math.PI / 2;
+    let spinning = false;
+    let usedSpin = false;
+
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU - Math.PI / 2;
+      const el = document.createElement("span");
+      el.className = "light";
+      el.style.left = 50 + 50 * Math.cos(a) + "%";
+      el.style.top = 50 + 50 * Math.sin(a) + "%";
+      el.style.animationDelay = (i * 0.07) + "s";
+      lights.appendChild(el);
+    }
+
+    function drawWheel() {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 8;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      prizes.forEach((p, i) => {
+        const start = rotation + i * slice;
+        const end = start + slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = p.text;
+        ctx.font = "700 22px Montserrat, sans-serif";
+        p.label.split("\n").forEach((line, n, arr) => {
+          ctx.fillText(line, r - 38, (n - (arr.length - 1) / 2) * 28);
+        });
+        ctx.restore();
+      });
+    }
+
+    function pickWeightedIndex() {
+      const total = prizes.reduce((s, p) => s + p.weight, 0);
+      let n = Math.random() * total;
+      for (let i = 0; i < prizes.length; i++) {
+        n -= prizes[i].weight;
+        if (n <= 0) return i;
+      }
+      return prizes.length - 1;
+    }
+
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function spin() {
+      if (spinning || usedSpin) return;
+      spinning = true;
+      spinBtn.disabled = true;
+
+      const index = pickWeightedIndex();
+      const extraTurns = 5 + Math.floor(Math.random() * 3);
+      const pointerAngle = -Math.PI / 2;
+      const current = ((rotation % TAU) + TAU) % TAU;
+      const targetMid = pointerAngle - (index + 0.5) * slice;
+      let delta = ((targetMid - current) % TAU + TAU) % TAU;
+      delta += extraTurns * TAU;
+
+      const start = rotation;
+      const duration = 4200;
+      const t0 = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        rotation = start + delta * easeOut(t);
+        drawWheel();
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          spinning = false;
+          showResult(prizes[index]);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function showResult(prize) {
+      const title = document.getElementById("modalTitle");
+      const name = document.getElementById("modalPrize");
+      const text = document.getElementById("modalText");
+      if (prize.type === "lose") {
+        title.textContent = "Viel Glück beim nächsten Mal";
+        name.textContent = prize.short;
+        text.textContent = "Diesmal kein Gewinn. Danke fürs Mitspielen — beim nächsten Mal klappt’s bestimmt.";
+        usedSpin = true;
+        spinBtn.textContent = "Schon gedreht";
+      } else {
+        title.textContent = "Glückwunsch, gewonnen!";
+        name.textContent = prize.short;
+        text.textContent = "Zeige diesen Bildschirm bei Charly's Autosalon, um deinen Gewinn einzulösen.";
+        usedSpin = true;
+        spinBtn.textContent = "Schon gedreht";
+        burstConfetti();
+      }
+      overlay.classList.add("show");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => overlay.classList.remove("show"));
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.classList.remove("show"); });
+    spinBtn.addEventListener("click", spin);
+    drawWheel();
+
+    const cnv = document.getElementById("confetti");
+    const cctx = cnv.getContext("2d");
+    let bits = [];
+    function sizeConfetti() { cnv.width = innerWidth; cnv.height = innerHeight; }
+    sizeConfetti();
+    addEventListener("resize", sizeConfetti);
+
+    function burstConfetti() {
+      const colors = ["#4db8e8", "#e62e2d", "#ffffff"];
+      for (let i = 0; i < 100; i++) {
+        bits.push({
+          x: innerWidth / 2, y: innerHeight * 0.3,
+          vx: (Math.random() - 0.5) * 14, vy: Math.random() * -12 - 3,
+          g: 0.26, s: 5 + Math.random() * 7, c: colors[i % 3], a: Math.random() * TAU
+        });
+      }
+    }
+
+    (function tick() {
+      cctx.clearRect(0, 0, cnv.width, cnv.height);
+      bits = bits.filter((b) => b.y < innerHeight + 20);
+      bits.forEach((b) => {
+        b.vy += b.g; b.x += b.vx; b.y += b.vy; b.a += 0.12;
+        cctx.save();
+        cctx.translate(b.x, b.y);
+        cctx.rotate(b.a);
+        cctx.fillStyle = b.c;
+        cctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
+        cctx.restore();
+      });
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
